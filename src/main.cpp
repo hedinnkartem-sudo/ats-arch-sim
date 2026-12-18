@@ -1,7 +1,6 @@
 #include <Arduino.h>
 #include <LovyanGFX.hpp>
 
-// --- НАСТРОЙКА ЭКРАНА ATS MINI V4 (8-BIT PARALLEL 8080 ST7789) ---
 class LGFX : public lgfx::LGFX_Device {
   lgfx::Panel_ST7789 _panel_instance;
   lgfx::Bus_Parallel8 _bus_instance;
@@ -14,7 +13,7 @@ public:
       cfg.freq_write = 20000000;
       cfg.pin_wr = 8;
       cfg.pin_rd = 9;
-      cfg.pin_rs = 7; // DC
+      cfg.pin_rs = 7;
       cfg.pin_d0 = 39;
       cfg.pin_d1 = 40;
       cfg.pin_d2 = 41;
@@ -62,12 +61,10 @@ public:
 
 LGFX tft;
 
-// --- ПИНЫ ВОЛКОДЕРА ATS MINI V4 ---
 #define ENC_A 2
 #define ENC_B 1
 #define ENC_BTN 21
 
-// --- ЦВЕТА И ТЕМЫ ---
 #define C_BG 0x0841
 #define C_PANEL 0x10A2
 #define C_BORDER 0x3186
@@ -91,7 +88,6 @@ const Theme themes[] = {
 };
 int themeIdx = 0;
 
-// --- ПРИЛОЖЕНИЯ ---
 enum AppMode {
   APP_FASTFETCH = 0,
   APP_DESKTOP = 1,
@@ -634,7 +630,7 @@ void setup() {
   lastEncState = (digitalRead(ENC_A) << 1) | digitalRead(ENC_B);
 
   tft.init();
-  tft.setRotation(3); // Поворот на 180° под расположение разъёмов ATS Mini V4
+  tft.setRotation(3);
   tft.setBrightness(255);
 
   runBootSequence();
