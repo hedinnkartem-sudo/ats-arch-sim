@@ -1,17 +1,73 @@
 #include <Arduino.h>
-#include <SPI.h>
-#include <TFT_eSPI.h>
+#include <LovyanGFX.hpp>
 
-#define ENC_A   1
-#define ENC_B   2
+// --- НАСТРОЙКА ЭКРАНА ATS MINI V4 (8-BIT PARALLEL 8080 ST7789 / GC9307) ---
+class LGFX : public lgfx::LGFX_Device {
+  lgfx::Panel_ST7789 _panel_instance;
+  lgfx::Bus_Parallel8 _bus_instance;
+  lgfx::Light_PWM _light_instance;
+
+public:
+  LGFX(void) {
+    {
+      auto cfg = _bus_instance.config();
+      cfg.freq_write = 20000000;
+      cfg.pin_wr = 8;
+      cfg.pin_rd = 9;
+      cfg.pin_rs = 7; // DC
+      cfg.pin_d0 = 39;
+      cfg.pin_d1 = 40;
+      cfg.pin_d2 = 41;
+      cfg.pin_d3 = 42;
+      cfg.pin_d4 = 45;
+      cfg.pin_d5 = 46;
+      cfg.pin_d6 = 47;
+      cfg.pin_d7 = 48;
+      _bus_instance.config(cfg);
+      _panel_instance.setBus(&_bus_instance);
+    }
+    {
+      auto cfg = _panel_instance.config();
+      cfg.pin_cs = 6;
+      cfg.pin_rst = 5;
+      cfg.pin_busy = -1;
+      cfg.memory_width = 170;
+      cfg.memory_height = 320;
+      cfg.panel_width = 170;
+      cfg.panel_height = 320;
+      cfg.offset_x = 35;
+      cfg.offset_y = 0;
+      cfg.offset_rotation = 0;
+      cfg.dummy_read_pixel = 8;
+      cfg.dummy_read_bits = 1;
+      cfg.readable = false;
+      cfg.invert = true;
+      cfg.rgb_order = false;
+      cfg.dlen_16bit = false;
+      cfg.bus_shared = false;
+      _panel_instance.config(cfg);
+    }
+    {
+      auto cfg = _light_instance.config();
+      cfg.pin_bl = 38;
+      cfg.invert = false;
+      cfg.freq = 44100;
+      cfg.pwm_channel = 7;
+      _light_instance.config(cfg);
+      _panel_instance.setLight(&_light_instance);
+    }
+    setPanel(&_panel_instance);
+  }
+};
+
+LGFX tft;
+
+// --- ПИНЫ ВОЛКОДЕРА ATS MINI V4 (ПО ОФИЦИАЛЬНОЙ СХЕМЕ) ---
+#define ENC_A   2
+#define ENC_B   1
 #define ENC_BTN 21
 
-#ifndef TFT_BL
-#define TFT_BL 38
-#endif
-
-TFT_eSPI tft = TFT_eSPI();
-
+// --- ЦВЕТА И ТЕМЫ ---
 #define C_BG      0x0841
 #define C_PANEL   0x10A2
 #define C_BORDER  0x3186
@@ -35,6 +91,7 @@ const Theme themes[] = {
 };
 int themeIdx = 0;
 
+// --- ПРИЛОЖЕНИЯ ---
 enum AppMode {
   APP_FASTFETCH = 0,
   APP_DESKTOP   = 1,
@@ -95,7 +152,7 @@ void runBootSequence() {
     "Starting systemd 256.7-arch1-1...",
     "Mounting /proc, /sys, /dev/pts...",
     "Initializing OPI PSRAM (8192 KiB)...",
-    "Loading module xtensa_esp32s3_spi...",
+    "Loading module xtensa_esp32s3_i80...",
     "Starting udev Kernel Device Manager...",
     "Mounting /boot (16MB QIO Flash)...",
     "Starting NetworkManager.service...",
@@ -571,9 +628,6 @@ void handleSerialTerminal() {
 void setup() {
   Serial.begin(115200);
 
-  pinMode(TFT_BL, OUTPUT);
-  digitalWrite(TFT_BL, HIGH);
-
   pinMode(ENC_A, INPUT_PULLUP);
   pinMode(ENC_B, INPUT_PULLUP);
   pinMode(ENC_BTN, INPUT_PULLUP);
@@ -581,6 +635,7 @@ void setup() {
 
   tft.init();
   tft.setRotation(1);
+  tft.setBrightness(255);
 
   runBootSequence();
   renderCurrentApp();
