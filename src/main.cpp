@@ -34,7 +34,7 @@ public:
       cfg.memory_height = 320;
       cfg.panel_width = 170;
       cfg.panel_height = 320;
-      cfg.offset_x = 35;
+      cfg.offset_x = 0;
       cfg.offset_y = 0;
       cfg.offset_rotation = 0;
       cfg.dummy_read_pixel = 8;
