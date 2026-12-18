@@ -30,7 +30,7 @@ public:
       cfg.pin_cs = 6;
       cfg.pin_rst = 5;
       cfg.pin_busy = -1;
-      cfg.memory_width = 170;
+      cfg.memory_width = 240;
       cfg.memory_height = 320;
       cfg.panel_width = 170;
       cfg.panel_height = 320;
